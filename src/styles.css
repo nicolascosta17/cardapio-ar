@@ -166,3 +166,82 @@ button { font: inherit; cursor: pointer; }
 .nome-com-logo { display: flex; align-items: center; gap: 10px; }
 .logo-cartao { display: block; width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
 @media (max-width: 640px) { .hero-logo { width: 48px; height: 48px; } }
+
+/* ---------- Pedidos (cliente) ---------- */
+.modal { z-index: 30; } /* o 3D abre por cima da ficha do prato */
+.card { cursor: pointer; }
+.mesa-atual { display: inline-block; background: #fff7ed; border: 1px solid #fed7aa; color: var(--dourado) !important; border-radius: 99px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+.cardapio { padding-bottom: 110px; }
+.detalhe { display: grid; gap: 12px; }
+.detalhe-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: #f1ebe2; display: block; }
+.detalhe-desc { margin: 0; color: var(--suave); }
+.detalhe-preco { font-size: 20px; margin: 0; }
+.ver3d { gap: 8px; font-weight: 600; min-height: 48px; }
+.detalhe-obs { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
+.detalhe-obs textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--branco); width: 100%; }
+.detalhe-acoes { display: flex; gap: 10px; align-items: stretch; }
+.adicionar { flex: 1; min-height: 48px; }
+.contador { display: flex; align-items: center; border: 1px solid var(--linha); border-radius: 12px; background: var(--branco); }
+.contador button { border: 0; background: none; width: 44px; min-height: 44px; font-size: 20px; color: var(--tinta); }
+.contador span { min-width: 24px; text-align: center; font-weight: 600; }
+.contador.pequeno button { width: 36px; min-height: 36px; }
+.barra-carrinho { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; width: min(688px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; border: 0; border-radius: 16px; background: var(--vinho); color: var(--branco); padding: 14px 18px; font-weight: 600; box-shadow: 0 8px 24px rgba(127,29,29,.35); }
+.barra-carrinho strong { margin-left: auto; }
+.barra-qtd { background: var(--branco); color: var(--vinho); border-radius: 99px; min-width: 26px; height: 26px; display: grid; place-items: center; font-size: 14px; }
+.itens-carrinho { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.itens-carrinho li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--branco); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; }
+.itens-carrinho li > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.itens-carrinho small { color: var(--suave); }
+.aviso { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; background: var(--tinta); color: var(--branco); padding: 10px 16px; border-radius: 99px; font-size: 14px; margin: 0; white-space: nowrap; }
+.meus-pedidos { display: grid; gap: 10px; margin-bottom: 16px; }
+.meus-pedidos h2 { font-size: 20px; }
+.pedido-cliente { background: var(--branco); border: 1px solid var(--linha); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.linha-pedido { display: flex; justify-content: space-between; }
+.etapas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 12px; text-align: center; color: var(--suave); }
+.etapas li { border-top: 4px solid var(--linha); padding-top: 6px; }
+.etapas li.feita { border-top-color: var(--vinho); color: var(--tinta); font-weight: 600; }
+
+/* ---------- Pedidos (cozinha) ---------- */
+.cozinha { display: grid; gap: 12px; }
+.cozinha-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.cozinha-topo .check { display: flex; align-items: center; gap: 6px; }
+.ao-vivo { color: #15803d; font-weight: 600; }
+.ao-vivo.off { color: var(--suave); }
+.lista-pedidos { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.pedido { background: var(--branco); border: 1px solid var(--linha); border-left: 6px solid var(--dourado); border-radius: 14px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+.pedido.recebido { border-left-color: #dc2626; }
+.pedido.preparando { border-left-color: var(--dourado); }
+.pedido.pronto { border-left-color: #15803d; }
+.pedido.entregue, .pedido.cancelado { opacity: .6; border-left-color: var(--linha); }
+.pedido-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pedido-topo h3 { font-size: 22px; }
+.pedido-topo small { font-family: Inter, system-ui, sans-serif; font-size: 13px; color: var(--suave); }
+.selo-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--linha); }
+.selo-status.recebido { background: #fee2e2; color: #b91c1c; }
+.selo-status.preparando { background: #ffedd5; color: var(--dourado); }
+.selo-status.pronto { background: #dcfce7; color: #15803d; }
+.pedido-meta { margin: 0; font-size: 13px; color: var(--suave); }
+.pedido-itens { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; font-size: 15px; }
+.pedido-itens em { color: var(--vinho); font-size: 14px; }
+.pedido-obs { margin: 0; background: #fff7ed; border-radius: 8px; padding: 6px 8px; font-size: 14px; }
+.pedido-rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--linha); padding-top: 8px; }
+
+/* ---------- Mesas e QR codes ---------- */
+.grade-mesas { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.cartao-mesa { background: var(--branco); border: 1px solid var(--linha); border-radius: 14px; padding: 12px; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.cartao-mesa.inativo { opacity: .5; }
+.cartao-mesa strong { font-family: Fraunces, Georgia, serif; font-size: 20px; }
+.cartao-mesa .linha { justify-content: center; gap: 6px; }
+.cartao-mesa .btn { padding: 6px 10px; font-size: 13px; }
+.qr { width: 150px; height: 150px; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.imprimir-so { display: none; }
+@media print {
+  .nao-imprimir { display: none !important; }
+  body, .admin { background: #fff; padding: 0; }
+  .grade-mesas { grid-template-columns: repeat(3, 1fr); gap: 8mm; }
+  .cartao-mesa { break-inside: avoid; border: 1px dashed #999; }
+  .cartao-mesa.inativo { display: none; }
+  .imprimir-so { display: block; font-size: 11px; }
+  .qr { width: 45mm; height: 45mm; }
+}

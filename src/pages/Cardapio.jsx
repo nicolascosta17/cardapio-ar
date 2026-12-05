@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { supabase, formatarPreco } from '../lib/supabase'
+import { buscarMesa, useCarrinho } from '../lib/pedidos'
 import Visualizador3D from '../components/Visualizador3D'
+import DetalhePrato from '../components/DetalhePrato'
+import Carrinho from '../components/Carrinho'
+import MeusPedidos from '../components/MeusPedidos'
 
 export default function Cardapio() {
   const { slug } = useParams()
@@ -10,7 +14,41 @@ export default function Cardapio() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [categoria, setCategoria] = useState('Todos')
-  const [aberto, setAberto] = useState(null)
+  const [aberto, setAberto] = useState(null) // prato aberto em 3D
+  const [detalhe, setDetalhe] = useState(null) // ficha do prato
+  const [aviso, setAviso] = useState('')
+
+  // Mesa vem do QR code: /nome-da-loja?mesa=CODIGO. Fica guardada para não se perder ao recarregar.
+  const [params] = useSearchParams()
+  const [mesa, setMesa] = useState(null)
+  const carrinho = useCarrinho(slug)
+  useEffect(() => {
+    const chave = `mesa:${slug}`
+    let codigo = params.get('mesa')
+    if (!codigo) try { codigo = sessionStorage.getItem(chave) } catch { /* ignora */ }
+    let ativo = true
+    buscarMesa(slug, codigo).then((numero) => {
+      if (!ativo) return
+      if (numero) {
+        setMesa({ codigo, numero })
+        try { sessionStorage.setItem(chave, codigo) } catch { /* ignora */ }
+      } else setMesa(null)
+    })
+    return () => { ativo = false }
+  }, [slug, params])
+
+  const adicionar = (prato, quantidade, observacao) => {
+    carrinho.adicionar(prato, quantidade, observacao)
+    setDetalhe(null)
+    setAviso(`${quantidade}× ${prato.nome} no pedido`)
+    setTimeout(() => setAviso(''), 2500)
+  }
+  const pedidoEnviado = (pedido) => {
+    window.dispatchEvent(new CustomEvent('pedido-enviado', { detail: pedido.id }))
+    setAviso(`Pedido #${pedido.numero} enviado para a cozinha!`)
+    setTimeout(() => setAviso(''), 4000)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   useEffect(() => {
     let ativo = true
@@ -49,7 +87,10 @@ export default function Cardapio() {
           <h1>{loja?.nome || ' '}</h1>
         </div>
         <p>Toque em um prato com <span className="tag3d">3D</span> para vê-lo de todos os ângulos — e em cima da sua mesa.</p>
+        {mesa && <p className="mesa-atual">Mesa {mesa.numero} · escolha os pratos e envie o pedido por aqui</p>}
       </header>
+
+      <MeusPedidos slug={slug} />
 
       {categorias.length > 1 && (
         <nav className="filtros" aria-label="Categorias do cardápio">
@@ -76,12 +117,13 @@ export default function Cardapio() {
           const tem3d = Boolean(p.modelo_glb_url)
           return (
             <li key={p.id}>
-              <button className="card" onClick={() => tem3d && setAberto(p)} disabled={!tem3d}>
+              <button className="card" onClick={() => setDetalhe(p)}>
                 <div className="thumb">
-                  {tem3d ? (
+                  {p.imagem_url ? (
+                    <img src={p.imagem_url} alt="" loading="lazy" />
+                  ) : tem3d ? (
                     <model-viewer
                       src={p.modelo_glb_url}
-                      poster={p.imagem_url || undefined}
                       alt={`Modelo 3D giratório de ${p.nome}`}
                       reveal="auto"
                       loading="lazy"
@@ -91,8 +133,6 @@ export default function Cardapio() {
                       interaction-prompt="none"
                       style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
                     />
-                  ) : p.imagem_url ? (
-                    <img src={p.imagem_url} alt="" loading="lazy" />
                   ) : (
                     <span className="sem-foto">🍽️</span>
                   )}
@@ -109,7 +149,18 @@ export default function Cardapio() {
         })}
       </ul>
 
+      {detalhe && (
+        <DetalhePrato
+          prato={detalhe}
+          podePedir={Boolean(mesa)}
+          onVer3D={(p) => setAberto(p)}
+          onAdicionar={adicionar}
+          onFechar={() => setDetalhe(null)}
+        />
+      )}
       {aberto && <Visualizador3D prato={aberto} onFechar={() => setAberto(null)} />}
+      {mesa && <Carrinho carrinho={carrinho} slug={slug} mesa={mesa} onEnviado={pedidoEnviado} />}
+      {aviso && <p className="aviso" role="status">{aviso}</p>}
     </main>
   )
 }
