@@ -10,7 +10,8 @@ Cardápio web para restaurantes onde o cliente vê o prato em **3D** e, pelo cel
 | Rota | O que é |
 |---|---|
 | `/` | Página inicial da plataforma |
-| `/nome-da-loja` | Cardápio público de cada loja (é o link do QR code da mesa) |
+| `/nome-da-loja` | Cardápio público de cada loja |
+| `/nome-da-loja?mesa=CODIGO` | Link do QR code de cada mesa: libera o carrinho e o envio do pedido |
 | `/admin/login` | Login do administrador |
 | `/admin` | Painel protegido para cadastrar pratos, fotos e modelos 3D |
 
@@ -25,6 +26,14 @@ Abra o endereço "Network" que aparece no terminal pelo celular (mesmo Wi-Fi) pa
 - **Dono da plataforma** (tabela `admins`): no `/admin`, aba **Lojas**, cadastra cada empresa (nome, endereço e e-mail do responsável). O sistema gera um **link de acesso** para mandar pelo WhatsApp; o responsável cria a própria senha por ele.
 - **Responsável da loja** (tabela `loja_membros`): entra no mesmo `/admin` e só vê/edita os pratos da própria loja.
 - A criação de usuários roda na Edge Function `supabase/functions/gestao-lojas` (usa a chave secreta só no servidor e confere se quem chama é o dono da plataforma).
+
+## Pedidos pela mesa
+1. No `/admin`, aba **Mesas**, cadastre as mesas (uma por vez ou um intervalo, como `1-20`) e clique em **Imprimir QR codes**.
+2. O cliente escaneia o QR da mesa, abre um prato, escolhe quantidade e observação, e envia o pedido pela barra "Ver pedido". Ele acompanha a situação (recebido → preparando → pronto → entregue) no topo do cardápio.
+3. A cozinha ou o garçom deixa a aba **Pedidos** aberta: os pedidos chegam em tempo real, com um bipe, e cada um tem botões para avançar o status ou cancelar.
+- Sem `?mesa=` no link, o cardápio funciona só para ver os pratos (sem carrinho).
+- O pedido é criado pela função `criar_pedido` no banco: ela confere a mesa e os pratos e recalcula o total no servidor; ninguém consegue mudar o preço pelo navegador. Há um limite de 10 pedidos por mesa a cada 10 minutos.
+- Clientes não leem a tabela de pedidos; só acompanham o próprio pedido pelo id (função `status_pedido`).
 
 ## Criar o primeiro administrador
 1. No Supabase: **Authentication → Users → Add user** (e-mail + senha, marque "Auto confirm").
@@ -62,8 +71,12 @@ Abra o endereço "Network" que aparece no terminal pelo celular (mesmo Wi-Fi) pa
 src/
   main.jsx                 rotas
   lib/supabase.js          cliente + upload de arquivos
+  lib/pedidos.js           carrinho, envio e acompanhamento de pedidos
   pages/Cardapio.jsx       cardápio público
-  pages/Admin.jsx          login + cadastro de pratos
+  components/DetalhePrato.jsx     ficha do prato (quantidade, observação, 3D)
+  components/Carrinho.jsx         barra e revisão do pedido
+  components/MeusPedidos.jsx      situação dos pedidos do cliente
   components/Visualizador3D.jsx   3D + botão "Ver na minha mesa"
-supabase/migrations/       esquema do banco (já aplicado)
+  admin/                   login, pratos (Painel), Pedidos (cozinha), Mesas (QR codes), Lojas
+supabase/migrations/       esquema do banco (todas já aplicadas)
 ```

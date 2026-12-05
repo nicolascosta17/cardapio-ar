@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Painel from './Painel'
 import Lojas from './Lojas'
+import Pedidos from './Pedidos'
+import Mesas from './Mesas'
 import TrocarSenha from './TrocarSenha'
 import MeuUsuario from './MeuUsuario'
 
@@ -24,7 +26,7 @@ export default function AdminApp({ usuario, superAdmin, lojas, recarregarLojas }
 
   return (
     <main className="admin">
-      <header className="admin-topo">
+      <header className="admin-topo nao-imprimir">
         <h1>{superAdmin ? 'Painel da plataforma' : 'Painel do cardápio'}</h1>
         <div>
           <span className="email">{usuario.email}</span>
@@ -38,28 +40,28 @@ export default function AdminApp({ usuario, superAdmin, lojas, recarregarLojas }
       {editandoUsuario && <MeuUsuario userId={usuario.id} onFechar={() => setEditandoUsuario(false)} />}
       {trocandoSenha && <TrocarSenha email={usuario.email} onFechar={() => setTrocandoSenha(false)} />}
 
-      {superAdmin && (
-        <nav className="abas">
-          <button className={aba === 'lojas' ? 'ativo' : ''} onClick={() => setAba('lojas')}>Lojas ({lojas.length})</button>
-          <button className={aba === 'cardapio' ? 'ativo' : ''} onClick={() => setAba('cardapio')} disabled={!loja}>Cardápio</button>
-        </nav>
-      )}
+      <nav className="abas nao-imprimir">
+        {superAdmin && <button className={aba === 'lojas' ? 'ativo' : ''} onClick={() => setAba('lojas')}>Lojas ({lojas.length})</button>}
+        <button className={aba === 'pedidos' ? 'ativo' : ''} onClick={() => setAba('pedidos')} disabled={!loja}>Pedidos</button>
+        <button className={aba === 'cardapio' ? 'ativo' : ''} onClick={() => setAba('cardapio')} disabled={!loja}>Cardápio</button>
+        <button className={aba === 'mesas' ? 'ativo' : ''} onClick={() => setAba('mesas')} disabled={!loja}>Mesas</button>
+      </nav>
 
       {aba === 'lojas' && superAdmin ? (
         <Lojas lojas={lojas} recarregar={recarregarLojas} onAbrirCardapio={abrirCardapio} />
       ) : loja ? (
         <>
           {lojas.length > 1 ? (
-            <label className="seletor-loja">
+            <label className="seletor-loja nao-imprimir">
               Loja
               <select value={loja.id} onChange={(e) => setLojaId(e.target.value)}>
                 {lojas.map((l) => <option key={l.id} value={l.id}>{l.nome}{l.ativo ? '' : ' (desativada)'}</option>)}
               </select>
             </label>
           ) : (
-            <p className="loja-atual">Loja: <strong>{loja.nome}</strong></p>
+            <p className="loja-atual nao-imprimir">Loja: <strong>{loja.nome}</strong></p>
           )}
-          <Painel loja={loja} />
+          {aba === 'pedidos' ? <Pedidos loja={loja} /> : aba === 'mesas' ? <Mesas loja={loja} /> : <Painel loja={loja} />}
         </>
       ) : (
         <p className="status">Nenhuma loja ainda. Cadastre a primeira na aba Lojas.</p>
